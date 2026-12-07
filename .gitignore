@@ -1,0 +1,14 @@
+# Never commit router backups, firmware or keys
+*.CFG
+*.cfg
+*.bin
+*.trx
+*.itb
+*.tar.gz
+backup*/
+router-backup*/
+*.key
+*_key
+*_key.pub
+id_ed25519*
+.DS_Store
