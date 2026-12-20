@@ -1,4 +1,9 @@
-# ASUS RT-AX59U → OpenWrt, with ad blocking and a hardened network
+# ASUS RT-AX59U OpenWrt guide: install, ad blocking, encrypted DNS and hardening
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+![OpenWrt 25.12](https://img.shields.io/badge/OpenWrt-25.12.6-blue)
+![ASUS RT-AX59U](https://img.shields.io/badge/router-ASUS%20RT--AX59U-lightgrey)
+
 
 A step-by-step guide for replacing the stock firmware on an **ASUS RT-AX59U** with
 the open-source **OpenWrt**, then adding network-wide ad/malware blocking,
@@ -77,6 +82,23 @@ scripts/             small helper scripts (all read before you run them!)
   from your backup to the router without displaying it.
 - Use a **temporary SSH key** for any AI helper and remove it when finished.
 - **Test behaviour, not just settings** ([`scripts/verify.sh`](scripts/verify.sh)).
+
+## FAQ
+
+**How do I install OpenWrt on the ASUS RT-AX59U?**
+Follow [Install OpenWrt](docs/02-install-openwrt.md). It is a two-step flash: a community `.trx` stepping stone, then the official OpenWrt image.
+
+**How do I block ads on the whole network with OpenWrt?**
+`scripts/hardening.sh` sets up adblock-fast with roughly 447,000 blocked domains and DNS over HTTPS via Quad9 and Cloudflare Security.
+
+**How do I set up a guest or IoT Wi-Fi network on OpenWrt?**
+See [Guest network](docs/05-guest-network.md). It is internet-only, so smart-home devices can't reach your computers.
+
+**Does this work on the RT-AX52, RT-AX57M or other ASUS routers?**
+No. Use it for the RT-AX59U only.
+
+**Can I brick the router?**
+Yes. Back up the bootloader and calibration partitions first. The guide shows how.
 
 ## Tested on
 
