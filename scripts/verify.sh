@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Behaviour tests for the router's ad blocking and hardening. Run from a computer
-# on the router's LAN (needs `dig` and `curl`; `nc` for the port check).
+# on the router's LAN (needs `dig` and `curl`).
 #
 # Usage: verify.sh [ROUTER_IP] [BLOCKED_DOMAIN] [TRACKER_DOMAIN]
 #   defaults: 192.168.1.1  accounts.doubleclick.net  afs.googleadservices.com
@@ -13,7 +13,7 @@ AD=${2:-accounts.doubleclick.net}
 TRACKER=${3:-afs.googleadservices.com}
 fail=0
 
-answer() { dig +short +time=3 +tries=1 "$@" 2>/dev/null | grep -vE '^(0\.0\.0\.0|::)?$' | head -1; }
+answer() { dig +short +time=3 +tries=1 "$@" 2>/dev/null | grep -vE '^;|^(0\.0\.0\.0|::)?$' | head -1; }
 check()  { # name, expected(yes|no), actual-value
   if { [ "$2" = yes ] && [ -n "$3" ]; } || { [ "$2" = no ] && [ -z "$3" ]; }; then
     printf 'PASS  %s\n' "$1"
@@ -28,7 +28,9 @@ check "3 tracker domain is blocked ($TRACKER)"       no  "$(answer "$TRACKER" @"
 check "4 bypass via 8.8.8.8 still filtered"          no  "$(answer "$AD" @8.8.8.8)"
 check "5 bypass via 1.1.1.1 over TCP still filtered" no  "$(answer +tcp "$AD" @1.1.1.1)"
 
-if nc -z -G 3 1.1.1.1 853 2>/dev/null; then
+# curl rather than nc: nc's timeout flags differ between macOS and Linux.
+connect=$(curl -sk -o /dev/null --connect-timeout 3 -m 5 -w '%{time_connect}' https://1.1.1.1:853/ 2>/dev/null)
+if [ -n "${connect//[0.,]/}" ]; then
   echo "FAIL  6 DNS-over-TLS (853) is NOT blocked"; fail=1
 else
   echo "PASS  6 DNS-over-TLS (853) is blocked"

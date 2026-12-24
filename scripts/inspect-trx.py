@@ -89,7 +89,7 @@ def main():
     payload = data[64:]
     try:
         props = parse_fdt(payload)
-    except ValueError as e:
+    except (ValueError, IndexError, struct.error) as e:  # truncated or malformed
         print(f"FAIL  {e}")
         sys.exit(1)
 
